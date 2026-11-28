@@ -1,0 +1,2 @@
+# PMM 自我成长沉淀（由 agent 写入，可手工编辑）
+!pmm-audit-rule|PMM,审计|每次写操作都进审计链，出问题先跑 audit verify 定位断点。

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张氏家族 - 数字祠堂</title>
+    <style>
+        body { background: #0E1117; color: #E6E9EF; font-family: 'Microsoft YaHei', sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        h2 { text-align: center; color: #FFFFFF; margin-bottom: 20px; }
+        #chat { height: 60vh; overflow-y: auto; border: 1px solid #1F2633; padding: 15px; margin-bottom: 15px; background: #151A22; border-radius: 8px; }
+        .msg { margin: 10px 0; padding: 12px; border-radius: 8px; line-height: 1.6; }
+        .user { background: #1A212E; text-align: right; border: 1px solid #2A3444; }
+        .bot { background: #1D2C4A; border: 1px solid #4D6BFE; white-space: pre-wrap; } /* pre-wrap 保留换行 */
+        .loading { color: #6B7587; font-style: italic; }
+        .input-area { display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; font-size: 16px; background: #151A22; color: white; border: 1px solid #242C3A; border-radius: 6px; }
+        button { padding: 12px 24px; font-size: 16px; background: #4D6BFE; color: white; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s;}
+        button:hover { background: #3A5BE0; }
+    </style>
+</head>
+<body>
+    <h2>张氏家族 - 数字祠堂</h2>
+    <div id="chat">
+        <div class="msg bot">欢迎来到张氏家族数字祠堂。你可以向张三的智能体询问家族故事或提出要求。</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="goal" placeholder="例如：帮我生成一段家族故事..." onkeypress="if(event.key==='Enter') ask()">
+        <button onclick="ask()">发送</button>
+    </div>
+
+    <script>
+        // 记得把这里的 PMM-XXX 换成你实际的张三的 agent_uid！
+        const AGENT_UID = "PMM-8ABC37E8A2D5";
+        const API_BASE = `http://${window.location.hostname}:8000`;
+
+        async function ask() {
+            const goalInput = document.getElementById("goal");
+            const goal = goalInput.value;
+            if(!goal) return;
+
+            const chat = document.getElementById("chat");
+            chat.innerHTML += `<div class="msg user">你: ${goal}</div>`;
+            goalInput.value = "";
+            chat.scrollTop = chat.scrollHeight;
+
+            // 插入加载提示
+            const loadingId = "loading-" + Date.now();
+            chat.innerHTML += `<div id="${loadingId}" class="msg bot loading">张三的智能体正在检索记忆与执行三检查，请稍候...</div>`;
+            chat.scrollTop = chat.scrollHeight;
+
+            try {
+                // 1. 发起生成任务
+                const res = await fetch(`${API_BASE}/creative/${AGENT_UID}/run`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requester': AGENT_UID
+                    },
+                    body: JSON.stringify({ task_type: "family_story", auto_publish: true })
+                });
+
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                const data = await res.json();
+
+                // 删除加载提示
+                document.getElementById(loadingId).remove();
+
+                if (data.overall_ok && data.output_uid) {
+                    // 2. 根据 output_uid 拉取纯文本
+                    const textRes = await fetch(`${API_BASE}/read_output/${data.output_uid}`);
+                    const textData = await textRes.json();
+
+                    if (textData.ok) {
+                        chat.innerHTML += `<div class="msg bot">张三: \n${textData.text}</div>`;
+                    } else {
+                        chat.innerHTML += `<div class="msg bot">生成成功，但读取文本失败。</div>`;
+                    }
+                } else {
+                    chat.innerHTML += `<div class="msg bot">张三: 抱歉，生成的内容触碰了底线被拦截，未获准发布。</div>`;
+                }
+            } catch (e) {
+                if(document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+                chat.innerHTML += `<div class="msg bot">连接失败，请检查后端是否启动，或查看跨域配置。 (${e.message})</div>`;
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>

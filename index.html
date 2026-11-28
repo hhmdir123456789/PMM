@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMM · 个人记忆体</title>
+<style>
+  :root{
+    --bg:#0E1117; --panel:#151A22; --panel-2:#1A212E; --line:#232B3A;
+    --text:#E6E9EF; --muted:#8B95A7; --dim:#6B7587;
+    --accent:#4D6BFE; --accent-2:#7C93FF;
+    --ok:#3FB950; --warn:#D29922; --bad:#F85149;
+    --mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+    --sans:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd{font-family:var(--mono);font-size:.9em}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* 顶栏 */
+  header{
+    position:sticky;top:0;z-index:50;background:rgba(14,17,23,.88);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .bar{display:flex;align-items:center;gap:18px;height:58px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px}
+  .logo{
+    width:26px;height:26px;border-radius:7px;flex:none;
+    background:linear-gradient(135deg,var(--accent),#9B6BFF);
+    box-shadow:0 0 18px rgba(77,107,254,.45);
+  }
+  nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  nav a{
+    color:var(--muted);padding:6px 10px;border-radius:7px;font-size:14px;
+  }
+  nav a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+  nav a.active{color:var(--text);background:var(--panel-2)}
+
+  /* 状态徽章 */
+  .badge{
+    font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+    color:var(--muted);background:var(--panel);white-space:nowrap;
+  }
+  .badge.ok{color:var(--ok);border-color:rgba(63,185,80,.35);background:rgba(63,185,80,.08)}
+  .badge.bad{color:var(--bad);border-color:rgba(248,81,73,.35);background:rgba(248,81,73,.08)}
+  .badge.idle{color:var(--dim)}
+
+  /* Hero */
+  .hero{padding:56px 0 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+  h1{font-size:38px;line-height:1.25;margin:0 0 14px;letter-spacing:.3px}
+  h1 em{font-style:normal;color:var(--accent-2)}
+  .lede{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:52ch}
+  .pill{
+    display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-bottom:16px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:9px;
+    font-size:14px;border:1px solid var(--line);color:var(--text);background:var(--panel);
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:hover{text-decoration:none;filter:brightness(1.08)}
+
+  /* 指标卡 */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .stat b{display:block;font-size:26px;font-family:var(--mono);letter-spacing:.5px}
+  .stat span{color:var(--muted);font-size:12.5px}
+
+  /* 通用区块 */
+  section{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:72px}
+  h2{font-size:22px;margin:0 0 6px;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+    transition:border-color .15s, transform .15s;
+  }
+  .card:hover{border-color:#31405A}
+  .card h3{margin:0 0 8px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .card p{margin:0;color:var(--muted);font-size:13.5px}
+  .tag{
+    font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+    color:var(--dim);font-family:var(--mono);
+  }
+  .tag.ok{color:var(--ok);border-color:rgba(63,185,80,.3)}
+  .tag.warn{color:var(--warn);border-color:rgba(210,153,34,.3)}
+
+  /* 代码块 */
+  .code{
+    position:relative;background:#0B0E14;border:1px solid var(--line);border-radius:12px;
+    margin:0 0 14px;overflow:hidden;
+  }
+  .code header{
+    position:static;background:var(--panel-2);border-bottom:1px solid var(--line);
+    padding:8px 14px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px;
+  }
+  .code header .copy{margin-left:auto;cursor:pointer;color:var(--muted);font-size:12px;background:none;border:0}
+  .code header .copy:hover{color:var(--accent-2)}
+  .code pre{margin:0;padding:16px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.75}
+  .code .c{color:#5C6B82}
+  .code .k{color:#9B6BFF}
+  .code .s{color:#7BD88F}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--panel);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;background:var(--panel-2)}
+  tr:last-child td{border-bottom:0}
+  td code{color:var(--accent-2)}
+
+  /* 架构图 */
+  .arch{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+    font-family:var(--mono);font-size:13px;color:#C6CFDE;white-space:pre;overflow:auto;line-height:1.85;
+  }
+  .arch i{color:var(--accent-2);font-style:normal}
+  .arch b{color:#F0F3F8;font-weight:600}
+
+  /* 列表 */
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:9px 0;border-bottom:1px dashed var(--line);color:var(--muted);font-size:13.5px}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li b{color:var(--text);font-weight:600}
+  .limit li::before{content:"✕";color:var(--bad);margin-right:9px;font-size:12px}
+  .road li::before{content:"□";color:var(--accent-2);margin-right:9px}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--dim);font-size:12.5px}
+  .kpi{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .g3{grid-template-columns:1fr}
+    .g2{grid-template-columns:1fr}
+    nav{display:none}
+    h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="logo"></span>PMM</div>
+    <span class="badge idle" id="status">检测中…</span>
+    <nav id="nav">
+      <a href="#cap">能力</a>
+      <a href="#arch">架构</a>
+      <a href="#start">快速开始</a>
+      <a href="#sec">安全</a>
+      <a href="#cli">CLI</a>
+      <a href="#api">API</a>
+      <a href="#limit">边界</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <span class="pill"><span class="dot"></span>本地优先 · 零云端依赖 · 可离线打开</span>
+      <h1>把一个人的<em>记忆、人格与价值</em><br>封成可验证的本地智能体</h1>
+      <p class="lede">
+        身份、记忆、关系、人格与价值全部落本机 SQLite；每次写操作进链式哈希审计；
+        内容发布前过四道检查；底线约束在数据库层封死。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#start">快速开始 →</a>
+        <a class="btn" href="#cap">看能力清单</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>57</b><span>Python 模块 / 19,155 行</span></div>
+      <div class="stat"><b>39</b><span>逻辑表（+6 FTS 影子表）</span></div>
+      <div class="stat"><b>87</b><span>业务 API 函数</span></div>
+      <div class="stat"><b>34/34</b><span>无人值守自检通过</span></div>
+    </div>
+  </div>
+
+  <!-- 能力 -->
+  <section id="cap">
+    <h2>核心能力</h2>
+    <p class="sub">每一项都有自检或压测覆盖，不是"写在文档里"。</p>
+    <div class="grid g3">
+      <div class="card">
+        <h3>精准上下文注入 <span class="tag ok">context.py</span></h3>
+        <p>Top-K + 自适应阈值（候选 75 分位，夹在 3–7）+ 最强相关 bypass + 字符预算，超预算如实报告丢弃条数。</p>
+      </div>
+      <div class="card">
+        <h3>四道检查 <span class="tag ok">creative_check</span></h3>
+        <p>签名 / 价值 / 合规 / 溯源。任一失败即 rejected；编造记忆编号会被直接阻断发布。</p>
+      </div>
+      <div class="card">
+        <h3>链式哈希审计 <span class="tag ok">audit.py</span></h3>
+        <p>改 actor、改哈希、改内容、删中间记录——四种篡改都能被 <code>audit verify</code> 定位到具体条目。</p>
+      </div>
+      <div class="card">
+        <h3>价值内核封印 <span class="tag ok">触发器</span></h3>
+        <p>数据库 <code>BEFORE UPDATE/DELETE</code> 触发器，任何改写内核的 SQL 都被拒绝。</p>
+      </div>
+      <div class="card">
+        <h3>能力包 <span class="tag ok">.pmmpack.zip</span></h3>
+        <p>能力可叠加、人格默认不移植、价值内核永不打包；<code>payload_sha256</code> 校验，篡改即拒。</p>
+      </div>
+      <div class="card">
+        <h3>跨进程信号 <span class="tag ok">agent_signal</span></h3>
+        <p>UI / CLI / API 三端接力，点对点或广播，带 TTL，读取时自动清理过期。</p>
+      </div>
+      <div class="card">
+        <h3>单写队列 <span class="tag ok">write_queue</span></h3>
+        <p>18 个写端点串行化：<code>BEGIN IMMEDIATE</code> 包住业务与审计，事务不拆；60 并发实测全 200。</p>
+      </div>
+      <div class="card">
+        <h3>本地主密码 <span class="tag ok">PBKDF2</span></h3>
+        <p>20 万次迭代 + 随机盐；5 次失败锁 30 秒并翻倍，上限 1 小时。</p>
+      </div>
+      <div class="card">
+        <h3>离线可解释 <span class="tag warn">边界</span></h3>
+        <p>生成默认模板 + 硬编码知识；LLM 可选（Ollama），失败自动回退，不联网也能跑。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 架构 -->
+  <section id="arch">
+    <h2>分层结构</h2>
+    <p class="sub">UI / CLI / API 三个入口，同一条 <code>api.py</code> 权限闸门。</p>
+    <div class="arch"><b>入口</b>
+  ui_main.py  ─┐
+  cli.py      ─┼─▶ <i>api.py</i>（权限闸门：self 恒允许，跨主体 403）
+  web_api.py  ─┘        │
+                        ├─▶ <i>core / retrieval / context</i>   主体·记忆·注入
+                        ├─▶ <i>creative_agent → creative_check</i> 生成·四道检查
+                        ├─▶ <i>audit</i>                        链式哈希
+                        ├─▶ <i>value_kernel</i>  ← 数据库触发器封印
+                        ├─▶ <i>pack / agent_pack</i>            能力包（zip / 登记簿）
+                        └─▶ <i>signals</i>                       跨进程信号
+
+<b>数据</b>
+  pmm.db (WAL)  ├─ 39 张逻辑表
+                ├─ memory_fts (FTS5 trigram，检索时按需建)
+                └─ audit_log  prev_hash → current_hash → …
+
+<b>并发</b>
+  请求线程 ──submit──▶ 单写线程 ──BEGIN IMMEDIATE──▶ commit / rollback</div>
+  </section>
+
+  <!-- 快速开始 -->
+  <section id="start">
+    <h2>快速开始</h2>
+    <p class="sub">注意：<code>main.py init</code> 是子命令，不是 <code>--init</code>。</p>
+
+    <div class="grid g2">
+      <div>
+        <div class="code">
+          <header><span>安装</span><button class="copy">复制</button></header>
+          <pre><span class="c"># Python 3.10+</span>
+python -m venv venv
+.\venv\Scripts\activate
+pip install PySide6 fastapi uvicorn pydantic</pre>
+        </div>
+        <div class="code">
+          <header><span>建库 + 启动三端</span><button class="copy">复制</button></header>
+          <pre>python main.py init
+python ui_main.py        <span class="c"># 桌面端（要求解锁/设置主密码）</span>
+python web_api.py        <span class="c"># → :8000/docs</span>
+python cli.py --help     <span class="c"># 21 组 / 70 子命令</span></pre>
+        </div>
+      </div>
+      <div>
+        <div class="code">
+          <header><span>自检（34 个模块）</span><button class="copy">复制</button></header>
+          <pre>python selfcheck_all.py
+python selfcheck_all.py --list
+python selfcheck_all.py db core</pre>
+        </div>
+        <div class="code">
+          <header><span>写一条记忆并查看注入</span><button class="copy">复制</button></header>
+          <pre>python cli.py memory add --agent PMM-xxx `
+  --title <span class="s">"1996年搬家"</span> --type episodic
+python cli.py agent plan --agent PMM-xxx `
+  --goal <span class="s">"帮我找全家福，并生成一份家谱"</span></pre>
+        </div>
+        <div class="code">
+          <header><span>跨进程信号</span><button class="copy">复制</button></header>
+          <pre>python cli.py signal send --agent PMM-xxx --from cli --to ui `
+  --signal handoff --payload <span class="s">"{\"task\":\"导出\"}"</span> --ttl 300
+python cli.py signal read --agent PMM-xxx --reader ui --consume</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安全 -->
+  <section id="sec">
+    <h2>安全模型</h2>
+    <p class="sub">机制与边界一起看，别只看左边。</p>
+    <table>
+      <thead><tr><th style="width:22%">机制</th><th style="width:46%">实现</th><th>怎么验证</th></tr></thead>
+      <tbody>
+        <tr><td>主密码</td><td>PBKDF2-HMAC-SHA256 / 20 万次 / 16 字节盐 / 常数时间比较</td><td>5 次失败锁 30 秒并翻倍</td></tr>
+        <tr><td>审计链</td><td>每条含 <code>prev_hash → current_hash</code></td><td><code>cli.py audit verify</code></td></tr>
+        <tr><td>价值内核</td><td>数据库 <code>BEFORE UPDATE/DELETE</code> 触发器</td><td>任何改写都被 RAISE(ABORT) 拒绝</td></tr>
+        <tr><td>能力包</td><td><code>payload_sha256</code> + 文件 SHA256</td><td>改 payload / 改哈希都被拒</td></tr>
+        <tr><td>API 令牌</td><td>设 <code>PMM_API_TOKEN</code> 后要求 <code>X-PMM-Token</code></td><td>不设则保持开放</td></tr>
+        <tr><td>并发写</td><td>18 个写端点走单写队列</td><td>60 并发写全部 200、链完整</td></tr>
+        <tr><td>生成溯源</td><td>引用 <code>[MEM-编号]</code> 必须来自本次注入</td><td>编造编号 → 阻断发布</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>明确的边界</h3>
+        <ul class="clean limit">
+          <li><b>主密码不加密数据库</b>：能读盘就能读 pmm.db，也能删凭据重置</li>
+          <li><b>CLI 不过闸门</b>：为了脚本化；要收紧需另做设计</li>
+          <li><b>审计链无密钥</b>：有库写权限者可重算整条链</li>
+          <li><b>触发器可 DROP</b>：挡误操作与应用层 bug，不挡有权限的攻击者</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>外部 API 调用约定</h3>
+        <ul class="clean">
+          <li><b>X-Requester</b> 必须等于操作者 <code>agent_uid</code>，跨主体一律 403</li>
+          <li>贡献分走 <code>pending → confirmed</code>，未确认前 summary 恒为 0</li>
+          <li>写端点进队列，读端点直连；队列满时排队而不是报错</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI -->
+  <section id="cli">
+    <h2>CLI 命令组</h2>
+    <p class="sub">21 个命令组 / 70 个子命令，全部走 api.py 同一权限闸门。</p>
+    <div class="code">
+      <header><span>命令组</span><button class="copy">复制</button></header>
+      <pre>family  person  memory  relation  policy  creative  level
+carrier replica migrate continuity  seal  unseal  migration
+lifecycle  authorization  death  agent  knowledge  signal  audit</pre>
+    </div>
+    <table>
+      <thead><tr><th style="width:26%">常用</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>agent bio --goal "…"</code></td><td>六器官仿生流水：海马体 → 大脑 → 审查 → 执行 → 学习 → 成长</td></tr>
+        <tr><td><code>agent legacy</code></td><td>永生报告：延续 / 价值 / 永生 / 就绪度</td></tr>
+        <tr><td><code>agent pack / install / registry</code></td><td>能力包导出、安装（能力取并集）、永久登记簿</td></tr>
+        <tr><td><code>migrate --to 2</code></td><td>迁移前要求目标载体有正常副本 + 五项连续性全过</td></tr>
+        <tr><td><code>signal send / read</code></td><td>跨进程 handoff，带 TTL</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- API -->
+  <section id="api">
+    <h2>HTTP API</h2>
+    <p class="sub">36 个路由（根路径即本页）；在线文档 <code>/docs</code>。写操作全部经单写队列。</p>
+    <table>
+      <thead><tr><th style="width:18%">域</th><th>端点</th></tr></thead>
+      <tbody>
+        <tr><td>系统</td><td><code>GET /health</code> · <code>POST /init</code> · <code>GET /read_output/{uid}</code></td></tr>
+        <tr><td>主体</td><td><code>POST /family</code> · <code>POST /person</code> · <code>GET /person/{uid}</code></td></tr>
+        <tr><td>记忆/关系</td><td><code>POST|GET /memory/{uid}</code> · <code>POST|GET /relation/{uid}</code></td></tr>
+        <tr><td>灵魂</td><td><code>GET /kernel/{uid}</code> · <code>GET|POST /persona/{uid}</code> · <code>GET|POST /design/{uid}</code></td></tr>
+        <tr><td>创造</td><td><code>POST /creative/{uid}/run</code>（返回四道检查结果）</td></tr>
+        <tr><td>能力包</td><td><code>POST /pack/{uid}</code> · <code>GET /pack/{uid}/list</code> · <code>GET /pack/{id}/verify</code></td></tr>
+        <tr><td>信号</td><td><code>POST|GET /signal/{uid}</code></td></tr>
+        <tr><td>审计</td><td><code>GET /audit/verify</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 边界与路线 -->
+  <section id="limit">
+    <h2>已知边界 / 路线图</h2>
+    <p class="sub">左边是现在做不到的，右边是打算怎么补。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>做不到的</h3>
+        <ul class="clean limit">
+          <li>写队列只覆盖进程内，UI+API 跨进程仍靠 SQLite 文件锁</li>
+          <li>溯源只认编号，抓不到"编号真、事实被改写"的语义漂移</li>
+          <li>价值内核 <code>agent_uid UNIQUE</code>，换版需手工迁移</li>
+          <li>两套能力包实现并存（zip / 登记簿），包身份未统一</li>
+          <li>E3 长期运行与伦理审查仍是状态/文件级</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>下一步</h3>
+        <ul class="clean road">
+          <li>统一能力包与 <code>package_id</code> 语义</li>
+          <li>合并 <code>persona.py</code> / <code>persona_profile.py</code></li>
+          <li>信号接入工具注册表，规划阶段可发 handoff</li>
+          <li>价值内核版本化（去 UNIQUE，允许 v2 追溯）</li>
+          <li>SQLCipher 加密，让主密码真正锁住数据</li>
+          <li>PMM 作为 MCP Server 暴露只读工具</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>PMM · 个人记忆体（Personal Memory Model）· 本页为零依赖静态页，可离线打开</div>
+    <div class="kpi">
+      <span>更新：2026-11-29</span>
+      <span>数据来源：README + 代码实测</span>
+      <span>自检基线：34/34</span>
+      <span>审计链：完整</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  // 1) 服务状态
+  const badge = document.getElementById('status');
+  async function checkStatus() {
+    if (location.protocol === 'file:') {
+      badge.textContent = '本地文件模式（未连接服务）';
+      badge.className = 'badge idle';
+      return;
+    }
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+      const res = await fetch('health', { signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('bad status');
+      const data = await res.json();
+      badge.textContent = '服务在线 · v' + (data.version || '?');
+      badge.className = 'badge ok';
+    } catch (e) {
+      badge.textContent = '服务未连接（页面本身可离线看）';
+      badge.className = 'badge bad';
+    }
+  }
+  checkStatus();
+
+  // 2) 复制按钮
+  document.querySelectorAll('.code .copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const pre = btn.closest('.code').querySelector('pre');
+      const text = pre ? pre.innerText : '';
+      const done = function () {
+        const old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+
+  // 3) 导航高亮
+  const links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  const map = {};
+  links.forEach(function (a) {
+    const id = a.getAttribute('href').slice(1);
+    const sec = document.getElementById(id);
+    if (sec) map[id] = { link: a, sec: sec };
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        const item = map[en.target.id];
+        if (item) item.link.classList.add('active');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(map).forEach(function (k) { io.observe(map[k].sec); });
+  }
+})();
+</script>
+</body>
+</html>

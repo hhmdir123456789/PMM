@@ -1,0 +1,19 @@
+# PMM 运行所需依赖（install.bat 会自动安装）
+# Python 3.10+（推荐 3.11）
+
+PySide6>=6.6          # 桌面端
+fastapi>=0.110        # HTTP API
+uvicorn>=0.24         # ASGI 服务器
+pydantic>=2.0         # 请求模型
+
+# ---------------------------------------------------------------
+# 可选：本地大模型增强（不装也能跑，默认走规则模板）
+#   pip install openai
+#   然后设置 PMM_USE_LLM=true，并让 Ollama 在本机 11434 端口运行
+#
+# 可选：语音合成（不装也能跑；装了之后首次朗读才会加载模型）
+#   pip install ChatTTS torch soundfile
+#
+# 打包 exe 才需要：
+#   pip install pyinstaller
+# ---------------------------------------------------------------

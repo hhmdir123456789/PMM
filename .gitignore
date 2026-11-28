@@ -1,0 +1,58 @@
+# ---- 用户数据（不要提交）----
+pmm.db
+pmm.db-wal
+pmm.db-shm
+demo_ultimate.db
+e3.db
+data/pmm_auth.json
+data/pmm_auth.json.tmp
+data/pmm_auth.corrupt
+pmm_auth.txt
+pmm_auth.txt.migrated
+
+# 运行时产物
+outputs/
+media/
+backups/
+
+# 打包产物
+dist/
+build/
+release/
+*.spec
+
+# 虚拟环境与缓存
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 临时
+*.log
+*.tmp
+shot*.png
+bio.png
+history.png
+report.png
+
+# 备份文件（本机改动的回滚点，不对外）
+*.bak_*
+*.bak_readme
+
+# ---- 需要保留 ----
+# demo.db            示例数据，应提交
+# schema.sql         建表脚本
+# data/assist/*.txt  知识语料
+# index.html         项目主页
+# README.md / docs/  文档
+
+# 平台相关二进制（不随仓库分发，见 README 说明）
+chimera_core.dll
+rust_dxf_parser.pyd
+
