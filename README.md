@@ -6,6 +6,15 @@
 
 **仓库**：https://github.com/hhmdir123456789/PMM · **发行包**：https://github.com/hhmdir123456789/PMM/releases/tag/v1.0.0
 
+[![下载 exe](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_PMM.exe-79.4_MB-2ea44f?style=for-the-badge)](https://github.com/hhmdir123456789/PMM/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-blue?style=for-the-badge)](LICENSE)
+[![Self-checks](https://img.shields.io/badge/self--checks-34%2F34-success?style=for-the-badge)](docs/launch/)
+[![Platform](https://img.shields.io/badge/platform-Windows_x64-lightgrey?style=for-the-badge)]()
+
+> **⬇ 免安装版**：下载 [`PMM-win64-v1.0.0.zip`](https://github.com/hhmdir123456789/PMM/releases/latest)（79.4 MB）→ 解压 → 双击 `PMM.exe`。
+> 首次启动约 10 秒，数据落在 exe 同目录的 `pmm.db`。
+
+
 > English: [docs/README.en.md](docs/README.en.md) · 发布素材（帖子/视频脚本/合规）: [docs/launch/](docs/launch/)
 
 - 58 个 Python 模块 / 19,307 行

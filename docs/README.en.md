@@ -5,6 +5,15 @@ personality and values — packaged as a runnable agent that a family can inheri
 
 `Python 3.10+` · `SQLite` · `PySide6` · `FastAPI` · **no cloud, no telemetry, no API keys required**
 
+[![Download](https://img.shields.io/badge/Download-PMM.exe_79.4_MB-2ea44f?style=for-the-badge)](https://github.com/hhmdir123456789/PMM/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-blue?style=for-the-badge)](../LICENSE)
+[![Self-checks](https://img.shields.io/badge/self--checks-34%2F34-success?style=for-the-badge)](launch/)
+[![Platform](https://img.shields.io/badge/platform-Windows_x64-lightgrey?style=for-the-badge)]()
+
+> **⬇ No-install build**: download [`PMM-win64-v1.0.0.zip`](https://github.com/hhmdir123456789/PMM/releases/latest) (79.4 MB), unzip, run `PMM.exe`.
+> First launch takes ~10 s; data lives in `pmm.db` next to the executable.
+
+
 ![Memory browser](screenshots/01-memories.png)
 
 ---
