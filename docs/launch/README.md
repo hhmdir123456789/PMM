@@ -4,6 +4,7 @@
 
 | 文件 | 用途 | 渠道 |
 |---|---|---|
+| `00-github-setup.md` | 注册 GitHub、建仓库、创建 token、发布流程 | 发布前第一步 |
 | `01-hn-reddit.md` | 英文技术帖 | Hacker News / r/LocalLLaMA |
 | `02-v2ex-juejin.md` | 中文长文 | V2EX / 掘金 / 少数派 |
 | `03-release-notes-v1.0.0.md` | GitHub Release 正文 | GitHub |
