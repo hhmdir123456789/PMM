@@ -27,7 +27,17 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.github.com"
 
 
-def api(method: str, path: str, token: str, payload=None, raw=None, ctype=None):
+def _ssl_ctx():
+    """用 certifi 的 CA；缺失时回退系统默认。"""
+    try:
+        import ssl
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return None
+
+
+def api(method: str, path: str, token: str, payload=None, raw=None, ctype=None, timeout=120):
     url = path if path.startswith("http") else API + path
     data = raw
     headers = {
@@ -43,7 +53,7 @@ def api(method: str, path: str, token: str, payload=None, raw=None, ctype=None):
         headers["Content-Type"] = ctype
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx()) as r:
             body = r.read().decode("utf-8", "replace")
             return r.status, (json.loads(body) if body.strip().startswith("{") else body)
     except urllib.error.HTTPError as e:
@@ -155,7 +165,7 @@ def main() -> int:
         upload = rel["upload_url"].split("{")[0] + f"?name={asset.name}"
         print(f"[6/6] 上传资产 {asset.name}（{asset.stat().st_size / 1024 / 1024:.1f} MB）…")
         code, up = api("POST", upload, token, raw=asset.read_bytes(),
-                       ctype="application/zip")
+                       ctype="application/zip", timeout=900)
         if code in (201, 200):
             print(f"      ✓ {up.get('browser_download_url', '')}")
         else:

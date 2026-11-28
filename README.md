@@ -4,6 +4,8 @@
 
 **Python 3.10+ · SQLite · PySide6 · FastAPI · 纯本地优先 · 零云端依赖**
 
+**仓库**：https://github.com/hhmdir123456789/PMM · **发行包**：https://github.com/hhmdir123456789/PMM/releases/tag/v1.0.0
+
 > English: [docs/README.en.md](docs/README.en.md) · 发布素材（帖子/视频脚本/合规）: [docs/launch/](docs/launch/)
 
 - 58 个 Python 模块 / 19,307 行

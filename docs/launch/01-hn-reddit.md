@@ -70,7 +70,7 @@ I'd especially like feedback on:
 3. For inheritance, the pack format is just zip + sha256 + manifest. Is there a
    lighter-weight signing scheme that non-technical families could verify?
 
-Repo: <your GitHub URL>
+Repo: https://github.com/hhmdir123456789/PMM
 Screenshots: docs/screenshots/ (dark UI, memory browser, audit trail)
 ```
 
@@ -104,7 +104,7 @@ Known weak spots I'd like help with:
 - The "value kernel" is immutable at the DB layer, but anyone with file access can
   DROP the trigger. Keyed signatures would be better.
 
-Repo: <your GitHub URL>
+Repo: https://github.com/hhmdir123456789/PMM
 ```
 
 ---
